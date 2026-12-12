@@ -1,0 +1,11 @@
+rxcui,name,ddinter_id,ddinter_name,rxnorm_url,ddinter_url
+1535457,ceritinib,DDInter340,Ceritinib,https://rxnav.nlm.nih.gov/REST/rxcui/1535457/properties.json,https://ddinter2.scbdd.com/server/drug-detail/DDInter340/
+21212,clarithromycin,DDInter393,Clarithromycin,https://rxnav.nlm.nih.gov/REST/rxcui/21212/properties.json,https://ddinter2.scbdd.com/server/drug-detail/DDInter393/
+3008,cyclosporine,DDInter458,Cyclosporine,https://rxnav.nlm.nih.gov/REST/rxcui/3008/properties.json,https://ddinter2.scbdd.com/server/drug-detail/DDInter458/
+298869,eplerenone,DDInter656,Eplerenone,https://rxnav.nlm.nih.gov/REST/rxcui/298869/properties.json,https://ddinter2.scbdd.com/server/drug-detail/DDInter656/
+4053,erythromycin,DDInter670,Erythromycin,https://rxnav.nlm.nih.gov/REST/rxcui/4053/properties.json,https://ddinter2.scbdd.com/server/drug-detail/DDInter670/
+4450,fluconazole,DDInter743,Fluconazole,https://rxnav.nlm.nih.gov/REST/rxcui/4450/properties.json,https://ddinter2.scbdd.com/server/drug-detail/DDInter743/
+1544460,idelalisib,DDInter905,Idelalisib,https://rxnav.nlm.nih.gov/REST/rxcui/1544460/properties.json,https://ddinter2.scbdd.com/server/drug-detail/DDInter905/
+2288236,ozanimod,DDInter1376,Ozanimod,https://rxnav.nlm.nih.gov/REST/rxcui/2288236/properties.json,https://ddinter2.scbdd.com/server/drug-detail/DDInter1376/
+1873916,ribociclib,DDInter1588,Ribociclib,https://rxnav.nlm.nih.gov/REST/rxcui/1873916/properties.json,https://ddinter2.scbdd.com/server/drug-detail/DDInter1588/
+42316,tacrolimus,DDInter1735,Tacrolimus,https://rxnav.nlm.nih.gov/REST/rxcui/42316/properties.json,https://ddinter2.scbdd.com/server/drug-detail/DDInter1735/

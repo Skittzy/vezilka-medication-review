@@ -1,0 +1,25 @@
+{
+  "version": "DDInter 2.0 downloads A, B, D, H, L, P, R, V accessed 2026-12-12",
+  "files": {
+    "ddinter_downloads_code_A.csv": "5bb75de36056f353b3788d5a8a71fb4e07f3bcfeb97537f73e53b371b556df0a",
+    "ddinter_downloads_code_B.csv": "bfc60bff7f9a7eb26eb21cf07f4250a10df6c9cccfd4cb5066ac1fbe4aa52480",
+    "ddinter_downloads_code_D.csv": "17ed5485a838438525315f57ec70630911a54ff95d1f25ef442e56c100ca2868",
+    "ddinter_downloads_code_H.csv": "dc309089efd8e745144870eabe8ef36ec3ac184e93668e1cb9cb22abe44740b5",
+    "ddinter_downloads_code_L.csv": "5a0b628a4110368c8c669a30f7c51d016130ad50ae8c3a0c49114ddb831cba08",
+    "ddinter_downloads_code_P.csv": "ffa738f88159884ee47e2c5a77e26581a914420288959555acd4dea1a251ac9c",
+    "ddinter_downloads_code_R.csv": "d58bf4038802bd6a4977757b64929c7496927ababf958bc6575b379ec2459a3d",
+    "ddinter_downloads_code_V.csv": "82ceffb431e39dc69e813bd3aca3fcf96c8d5d6b61004d12ec7610c42e00b093"
+  },
+  "subset": {
+    "drugs.csv": "8521e1412d10b26fe14efb89e2c4f94b2fc1f2b951ba94fea9b2e8e64665dfaf",
+    "interactions.csv": "feda0b7c44463a259c46aff2bc22b2fb455f287c47ef8b33c73d0168c283f471"
+  },
+  "alert_threshold": "Major",
+  "reviewed_pair_counts": {
+    "Major": 36,
+    "Minor": 1,
+    "Moderate": 8
+  },
+  "attribution": "DDInter 2.0, Computational Biology & Drug Design Group, CC BY-NC-SA 4.0",
+  "source_terms": "https://ddinter2.scbdd.com/terms/"
+}
