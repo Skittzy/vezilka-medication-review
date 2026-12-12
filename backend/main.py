@@ -1,22 +1,33 @@
 import sqlite3
+from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
-from uuid import uuid4
 from typing import Literal
+from uuid import uuid4
 
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ConfigDict, Field
-from .extraction import Entry, Extraction, ExtractionError, extract
+from requests import RequestException
+
+from data.interactions.import_data import DATABASE, build
+from .extraction import Entry, Extraction, ExtractionError, Medicine, extract
+from .NormalizeDrug import normalize
+from .review import check_interactions
 
 ROOT = Path(__file__).resolve().parent.parent
 
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
-from .NormalizeDrug import normalize
 
-from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
+@asynccontextmanager
+async def lifespan(app):
+    if not DATABASE.exists():
+        build()
+    yield
 
-app = FastAPI(title="Vezilka medication review")
+
+app = FastAPI(title="Vezilka medication review", lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
@@ -46,10 +57,32 @@ class ReviewRequest(BaseModel):
     encounter_text: str = Field(min_length=1, max_length=20000, pattern=r"\S")
 
 
+class Resolution(BaseModel):
+    status: Literal["resolved", "ambiguous", "unsupported"]
+    rxcui: str | None
+
+
+class DatedMedicine(Medicine):
+    entry_date: date
+
+
+class Finding(BaseModel):
+    outcome: Literal["conflict", "needs_confirmation", "stopped", "no_major_alert",
+                     "ambiguous", "unsupported", "outside_coverage"]
+    medicine: Resolution
+    current_use: Literal["taking", "stopped", "unknown"] | None = None
+    evidence: list[DatedMedicine]
+    interaction: dict[str, str] | None
+
+
 class ReviewResponse(BaseModel):
     case_id: str
-    outcome: Literal["extraction_complete"] = "extraction_complete"
-    interaction_check: Literal["pending_integration"] = "pending_integration"
+    outcome: Literal["conflict", "needs_confirmation", "stopped", "no_major_alert",
+                     "ambiguous", "unsupported", "outside_coverage", "no_proposal",
+                     "no_existing_medicines"]
+    interaction_check: Literal["complete", "incomplete"]
+    proposal_resolution: Resolution | None
+    findings: list[Finding]
     extraction: Extraction
     current_entry: Entry
     prior_entries: list[Entry]
@@ -57,11 +90,11 @@ class ReviewResponse(BaseModel):
 
 @app.post("/review", response_model=ReviewResponse)
 def review(request: ReviewRequest):
-    """Extract chart evidence while the interaction service is being integrated."""
+    """Review a synthetic encounter against the covered Major DDInter pairs."""
     # The small synthetic fixture is loaded afresh so local requests share no state.
     connection = sqlite3.connect(":memory:")
     try:
-        connection.executescript((ROOT / "demo-design" / "demo.sql").read_text())
+        connection.executescript((ROOT / "demo-design" / "demo.sql").read_text(encoding="utf-8"))
         case = connection.execute(
             "SELECT encounter_date FROM demo_case WHERE id = ?", (request.case_id,)
         ).fetchone()
@@ -90,12 +123,26 @@ def review(request: ReviewRequest):
             current.model_dump(mode="json"),
             [entry.model_dump(mode="json") for entry in prior],
         )
+        check = check_interactions(result.model_dump(), {
+            entry.document_id: entry.entry_date for entry in [current, *prior]
+        })
     except ExtractionError as error:
         raise HTTPException(
             status_code=503,
             detail={"outcome": "check_failed", "message": str(error)},
         ) from None
+    except (RequestException, sqlite3.Error, OSError, ValueError, KeyError, TypeError):
+        raise HTTPException(status_code=503, detail={
+            "outcome": "check_failed", "message": "Could not complete the terminology or interaction lookup."
+        }) from None
+    incomplete = {"ambiguous", "unsupported", "outside_coverage", "no_proposal",
+                  "needs_confirmation", "no_existing_medicines"}
+    partial = check["outcome"] in incomplete or any(
+        item["outcome"] in incomplete for item in check["findings"]
+    )
     return ReviewResponse(
+        **check,
+        interaction_check="incomplete" if partial else "complete",
         case_id=request.case_id,
         extraction=result,
         current_entry=current,

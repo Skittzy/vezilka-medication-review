@@ -9,13 +9,19 @@ python -m pip install -r requirements.txt
 python -m uvicorn backend.main:app --reload
 ```
 
-Open http://127.0.0.1:8000/docs and run GET /health. This starter checks that the server runs. The team tasks below implement prescription review.
+Set `VEZILKA_API_KEY` in the server environment before starting Uvicorn. The app builds the local interaction database on first startup. Open http://127.0.0.1:8000/docs and try `POST /review` with a synthetic entry:
+
+```json
+{"case_id":"SYN-001","encounter_text":"Предлагам кларитромицин."}
+```
+
+Repeat with `SYN-002` and `SYN-003` to review the same proposal against different histories. Each finding links the medicine's dated evidence to the source document and includes the DDInter record when available. The alert threshold is Major across the ten covered ingredients. An incomplete check can include a confirmed conflict alongside unresolved medicines.
 
 ## What the AI receives
 
 Each visit contributes one raw text field (поле). The clinician types whatever is relevant in the same box, including symptoms, what the patient said, diagnoses, treatment changes, and any duration or follow-up they choose to write. Earlier visits are stored as individual raw entries. The case carries an encounter date, and each stored entry has its own ID and date. Use the raw paragraph without splitting it into headings or supplying prefilled diagnoses and medicines.
 
-The planned `POST /review` request carries `case_id` and `encounter_text`. The backend attaches the current draft's source ID and date, loads earlier entries for that case, and sends the model this shape:
+The `POST /review` request carries `case_id` and `encounter_text`. The backend attaches the current draft's source ID and date, loads earlier entries for that case, and sends the model this shape:
 
 ```json
 {

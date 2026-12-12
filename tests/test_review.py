@@ -1,12 +1,25 @@
 import json
+import tempfile
 import unittest
-from unittest.mock import patch
+from pathlib import Path
+from unittest.mock import Mock, patch
 
-from backend.extraction import Extraction, ExtractionError
+from backend.extraction import ExtractionError
 from backend.main import app
+from data.interactions.import_data import build
 
 
 class ReviewTest(unittest.IsolatedAsyncioTestCase):
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        db = Path(directory.name) / "interactions.sqlite"
+        build(db)
+        patcher = patch("backend.interactions.DATABASE", db)
+        patcher.start()
+        cls.addClassCleanup(patcher.stop)
+
     async def request(self, method, path, payload=None):
         body = json.dumps(payload).encode()
         messages = []
@@ -29,33 +42,44 @@ class ReviewTest(unittest.IsolatedAsyncioTestCase):
         data = b"".join(m.get("body", b"") for m in messages)
         return messages[0]["status"], json.loads(data)
 
-    async def test_loads_selected_history_and_reports_integration_pending(self):
-        def extraction(current, prior):
-            self.assertEqual(current["text"], "Разгледувам спиронолактон.")
-            self.assertEqual(current["entry_date"], "2026-12-08")
-            self.assertTrue(all(e["document_id"].startswith("SYN-002-") for e in prior))
-            self.assertEqual(len(prior), 2)
-            return Extraction(
-                proposed_medicine={
-                    "name": "спиронолактон", "document_id": current["document_id"],
-                    "quote": current["text"],
-                },
-                medicines=[{
-                    "name": "eplerenon", "document_id": prior[-1]["document_id"],
-                    "quote": "Eplerenonot e prekinat na priem, ne e vraten pri otpust.",
-                    "status": "stopped",
-                }],
-                diagnoses=[],
-            )
-
-        with patch("backend.main.extract", side_effect=extraction):
-            status, result = await self.request("POST", "/review", {
-                "case_id": "SYN-002", "encounter_text": "Разгледувам спиронолактон.",
-            })
-        self.assertEqual(status, 200)
-        self.assertEqual(result["extraction"]["medicines"][0]["status"], "stopped")
-        self.assertEqual(result["interaction_check"], "pending_integration")
-        self.assertEqual(result["outcome"], "extraction_complete")
+    async def test_same_proposal_against_three_real_histories(self):
+        text = "Предлагам кларитромицин."
+        cases = [
+            ("SYN-001", "еплереон", "taking", "conflict"),
+            ("SYN-002", "Eplerenonot", "stopped", "stopped"),
+            ("SYN-003", "Eplerenone Sandoz", "unknown", "needs_confirmation"),
+        ]
+        for case, name, use, outcome in cases:
+            with self.subTest(case=case), patch.dict("os.environ", {"VEZILKA_API_KEY": "test"}), patch(
+                "backend.extraction.requests.post"
+            ) as post:
+                def model_reply(*args, **kwargs):
+                    entries = json.loads(kwargs["json"]["messages"][1]["content"])
+                    current = entries["current_entry"]
+                    prior = entries["prior_entries"]
+                    self.assertTrue(all(doc["document_id"].startswith(case) for doc in prior))
+                    note = prior[-1]
+                    self.assertIn(name.casefold(), note["text"].casefold())
+                    output = {
+                        "proposed_medicine": {"name": "кларитромицин", "quote": text,
+                                              "document_id": current["document_id"]},
+                        "medicines": [{"name": name, "status": use, "quote": note["text"],
+                                      "document_id": note["document_id"]}], "diagnoses": [],
+                    }
+                    response = Mock()
+                    response.json.return_value = {"choices": [{"finish_reason": "stop",
+                        "message": {"content": json.dumps(output)}}]}
+                    return response
+                post.side_effect = model_reply
+                status, result = await self.request("POST", "/review",
+                    {"case_id": case, "encounter_text": text})
+                self.assertEqual(status, 200)
+                self.assertEqual(result["outcome"], outcome)
+                finding = result["findings"][0]
+                self.assertEqual(finding["evidence"][0]["document_id"], case + "-2")
+                self.assertEqual(finding["interaction"]["severity"], "Major")
+                self.assertTrue(finding["interaction"]["source_url"].endswith("/67776/"))
+                post.assert_called_once()
 
     async def test_failure_unknown_case_and_blank_input(self):
         with patch("backend.main.extract", side_effect=ExtractionError("Model unavailable.")) as extractor:

@@ -47,8 +47,8 @@ def normalize(name):
         if len(found) == 1:
             return {"input": name, "ingredients": list(found.pop()), "status": method}
         if found:
-            break  # several different drugs match: a person should decide
-    return {"input": name, "ingredients": [], "status": "needs_review"}
+            return {"input": name, "ingredients": [], "status": "needs_review", "reason": "ambiguous"}
+    return {"input": name, "ingredients": [], "status": "needs_review", "reason": "unrecognized"}
 
 
 #
