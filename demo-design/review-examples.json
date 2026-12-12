@@ -1,0 +1,92 @@
+{
+  "endpoint": "POST /review",
+  "examples": [
+    {
+      "request": {
+        "case_id": "A",
+        "proposed_product_id": "53907"
+      },
+      "example_extracted_mention": {
+        "ingredient_id": "eplerenone",
+        "status": "taking",
+        "document_id": "A-2",
+        "quote_mk": "Потврдува дека сè уште зема еплеренон."
+      },
+      "response": {
+        "outcome": "conflict",
+        "rule_id": "R1",
+        "finding_mk": "Истовремената употреба на спиронолактон и еплеренон е контраиндицирана.",
+        "chart_evidence": [
+          {
+            "document_id": "A-2",
+            "title_mk": "Контролен преглед",
+            "date": "2026-12-08",
+            "quote_mk": "Потврдува дека сè уште зема еплеренон."
+          }
+        ],
+        "reference": {
+          "url": "https://lekovi.zdravstvo.gov.mk/drugsregister.detaileddrugsregistercomponent%3Adownloadguide/53907?t%3Aac=detailview%2F53907#page=3",
+          "section": "4.3"
+        }
+      }
+    },
+    {
+      "request": {
+        "case_id": "B",
+        "proposed_product_id": "53907"
+      },
+      "example_extracted_mention": {
+        "ingredient_id": "eplerenone",
+        "status": "stopped",
+        "document_id": "B-2",
+        "quote_mk": "Еплеренон е прекинат во ноември. Пациентот потврдува дека оттогаш не го зема."
+      },
+      "response": {
+        "outcome": "no_match_for_this_rule",
+        "rule_id": "R1",
+        "finding_mk": "Ова правило за истовремена употреба не се активира.",
+        "chart_evidence": [
+          {
+            "document_id": "B-2",
+            "title_mk": "Контролен преглед",
+            "date": "2026-12-08",
+            "quote_mk": "Еплеренон е прекинат во ноември. Пациентот потврдува дека оттогаш не го зема."
+          }
+        ],
+        "reference": {
+          "url": "https://lekovi.zdravstvo.gov.mk/drugsregister.detaileddrugsregistercomponent%3Adownloadguide/53907?t%3Aac=detailview%2F53907#page=3",
+          "section": "4.3"
+        }
+      }
+    },
+    {
+      "request": {
+        "case_id": "C",
+        "proposed_product_id": "53907"
+      },
+      "example_extracted_mention": {
+        "ingredient_id": "eplerenone",
+        "status": "unknown",
+        "document_id": "C-2",
+        "quote_mk": "Не е утврдено дали сè уште зема еплеренон."
+      },
+      "response": {
+        "outcome": "needs_confirmation",
+        "rule_id": "R1",
+        "finding_mk": "Потребна е потврда дали пациентот сè уште зема еплеренон.",
+        "chart_evidence": [
+          {
+            "document_id": "C-2",
+            "title_mk": "Контролен преглед",
+            "date": "2026-12-08",
+            "quote_mk": "Не е утврдено дали сè уште зема еплеренон."
+          }
+        ],
+        "reference": {
+          "url": "https://lekovi.zdravstvo.gov.mk/drugsregister.detaileddrugsregistercomponent%3Adownloadguide/53907?t%3Aac=detailview%2F53907#page=3",
+          "section": "4.3"
+        }
+      }
+    }
+  ]
+}
