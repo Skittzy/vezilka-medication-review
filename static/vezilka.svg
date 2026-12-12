@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" width="920" height="260">
+  <style>
+    :root {
+      --primary: #0B63A8;
+      --accent: #3FA9F5;
+      --ink: #102A43;
+    }
+    .wordmark {
+      font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+      font-weight: 800;
+      font-size: 98px;
+      letter-spacing: 2px;
+      fill: var(--ink);
+    }
+    .subtitle {
+      font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: 12px;
+      fill: var(--primary);
+    }
+  </style>
+
+  
+  <g transform="translate(125, 128)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    
+    <polygon points="0,-104 34,-70 0,-36 -34,-70" fill="var(--primary)" />
+    <polygon points="0,-84 14,-70 0,-56 -14,-70" fill="var(--accent)" />
+
+    
+    <polygon points="-44,-78 -26,-60 -44,-42 -62,-60" fill="var(--primary)" />
+    <polygon points="44,-78 62,-60 44,-42 26,-60" fill="var(--primary)" />
+
+    
+    <polygon points="-64,-44 -20,0 -64,44 -108,0" fill="var(--primary)" />
+    <polygon points="-64,-20 -44,0 -64,20 -84,0" fill="var(--accent)" />
+
+    
+    <polygon points="64,-44 108,0 64,44 20,0" fill="var(--primary)" />
+    <polygon points="64,-20 84,0 64,20 44,0" fill="var(--accent)" />
+
+    
+    <path d="M-4,24 C-22,20 -30,8 -28,-4 C-14,-4 -4,6 -4,24 Z" fill="var(--accent)" />
+    <path d="M4,24 C22,20 30,8 28,-4 C14,-4 4,6 4,24 Z" fill="var(--accent)" />
+
+    
+    <path d="M0,-28 L0,52 C0,82 -14,100 -34,108" fill="none" stroke-width="7" />
+    <path d="M0,48 C-28,24 -64,34 -62,62 C-60,78 -42,80 -38,68" fill="none" stroke-width="6" />
+    <path d="M0,48 C28,24 64,34 62,62 C60,78 42,80 38,68" fill="none" stroke-width="6" />
+  </g>
+
+  
+  <text x="268" y="138" class="wordmark">VEZILKA</text>
+
+  
+  <text x="274" y="192" class="subtitle">MEDICAL</text>
+
+  
+  <g transform="translate(565, 150)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8,6 L4,6 C2,6 2,18 6,28 C10,36 22,36 26,28 C30,18 30,6 28,6 L24,6" stroke="var(--ink)" stroke-width="4.5" />
+    <circle cx="9" cy="6" r="2.5" fill="var(--primary)" />
+    <circle cx="23" cy="6" r="2.5" fill="var(--primary)" />
+    <path d="M16,34 L16,42 C16,52 38,52 38,40 L38,28" stroke="var(--primary)" stroke-width="4.5" />
+    <circle cx="38" cy="22" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="4" />
+    <circle cx="38" cy="22" r="2.2" fill="var(--ink)" />
+  </g>
+</svg>

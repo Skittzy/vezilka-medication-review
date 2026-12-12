@@ -1,57 +1,110 @@
-<!doctype html>
-<html lang="mk">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VEZILKA — Тест на терапија</title>
-  <style>
-    body { font: 16px system-ui, sans-serif; max-width: 850px; margin: 32px auto; padding: 0 16px; }
-    label { display: block; margin-top: 16px; font-weight: bold; }
-    select, textarea, button { font: inherit; padding: 8px; box-sizing: border-box; }
-    textarea { width: 100%; min-height: 120px; }
-    button { margin: 12px 0; cursor: pointer; }
-    button:disabled { cursor: wait; }
-    section, article { border: 1px solid #aaa; padding: 12px; margin: 12px 0; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f5f5; padding: 12px; }
-    blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #aaa; white-space: pre-wrap; }
-    .warning { color: #a00000; } .pending { color: #805300; }
-    summary { cursor: pointer; margin: 10px 0; }
-  </style>
-</head>
-<body>
-  <h1>VEZILKA — Проверка на терапија</h1>
-  <p>Тест-прототип: само синтетички досиеја. Проверува само Major интеракции во покриената база. Не е клинички валидиран и не одлучува за терапијата.</p>
-  <form id="review-form">
-    <label for="case">Пациентско досие</label>
-    <select id="case">
-      <option value="SYN-001">SYN-001</option>
-      <option value="SYN-002">SYN-002</option>
-      <option value="SYN-003">SYN-003</option>
-    </select>
-    <label for="note">Белешка од тековниот преглед (вклучете го предложениот лек)</label>
-    <textarea id="note" required maxlength="20000">Предлагам кларитромицин.</textarea>
-    <button id="submit" type="submit">Провери интеракции</button>
-  </form>
-  <p id="status" role="status" aria-live="polite"></p>
-  <section id="results" hidden aria-live="polite"></section>
-  <details id="raw-box" hidden><summary>Суров API одговор (JSON)</summary><pre id="raw"></pre></details>
+<!doctype html><html lang="mk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/static/jury.css"><title>Проверка на терапија · Везилка</title></head><body class="workspace"><header><a href="/" aria-label="Везилка — почетна"><img class="logo" src="/static/vezilka.svg" alt="VEZILKA"></a><form method="post" action="/logout"><button>Одјави се</button></form></header><main class="app demo-layout">
+    <aside class="card patient-panel" aria-labelledby="patients-title">
+      <h2 id="patients-title">Пациенти</h2>
+      <div id="patients"></div>
+    </aside>
+    <div class="demo-content">
+      <p class="over">Специјалистички преглед</p>
+      <h1>Проверка на терапија</h1>
+      <section class="card patient-overview" aria-labelledby="patient-name">
+        <div class="overview-heading">
+          <span class="patient-avatar" aria-hidden="true"></span>
+          <h2 id="patient-name">Пациентско досие</h2>
+          <span id="encounter-date" hidden></span>
+        </div>
+        <dl class="overview-facts">
+          <div><dt><span aria-hidden="true">✚</span> Активни дијагнози</dt><dd id="patient-diagnoses"></dd></div>
+          <div><dt><span aria-hidden="true">▰</span> Тековна терапија</dt><dd id="patient-medicines"></dd></div>
+          <div><dt><span aria-hidden="true">ⓘ</span> Возраст и пол</dt><dd>Ненаведени во досието</dd></div>
+        </dl>
+      </section>
+      <div class="columns">
+        <form id="review-form" class="card">
+          <h2>Белешка од тековниот преглед</h2>
+          <p id="guide">Проверете го предложениот лек и отворете го доказот од досието.</p>
+          <div id="medicine-picker" hidden>
+            <label for="medicine">Избери лек</label>
+            <select id="medicine"></select>
+          </div>
+          <label for="note">Предлог од лекарот</label>
+          <textarea id="note" readonly rows="3"></textarea>
+          <button id="submit" class="primary" disabled>Провери интеракции</button>
+          <button id="mode" type="button" disabled>Пробај со друг лек</button>
+        </form>
+        <section class="card">
+          <h2>Резултат од проверката</h2>
+          <p id="status" role="status">Прво проверете ја белешката од избраното досие.</p>
+          <div id="results" hidden aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dialog class="tour-dialog" id="welcome-tour" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+    <h2 id="welcome-title">Вашиот прв преглед</h2>
+    <p id="welcome-description">Ќе ја преземете улогата на лекар. Белешките се веќе внесени. Кликнете на „Провери интеракции“ за да го испробате првиот пример.</p>
+    <ol class="tour-steps" role="list">
+      <li>
+        <span class="tour-number" aria-label="Чекор 1">1</span>
+        <h3>Прочитајте ја белешката</h3>
+        <p>Во сите три досиеја се предлага истиот нов лек.</p>
+      </li>
+      <li>
+        <span class="tour-number" aria-label="Чекор 2">2</span>
+        <h3>Отворете го доказот</h3>
+        <p>Погледнете ја реченицата за тековната терапија и записот во DDInter.</p>
+      </li>
+      <li>
+        <span class="tour-number" aria-label="Чекор 3">3</span>
+        <h3>Споредете ги досиејата</h3>
+        <p>Што се менува ако пациентот го прекинал лекот или не знае дали го зема?</p>
+      </li>
+    </ol>
+    <form method="dialog" class="tour-actions">
+      <button class="primary" autofocus>Започни со прегледот <span aria-hidden="true">→</span></button>
+    </form>
+  </dialog>
   <script>
     const form = document.getElementById('review-form');
     const results = document.getElementById('results');
     const status = document.getElementById('status');
     const button = document.getElementById('submit');
-    const raw = document.getElementById('raw');
-    const rawBox = document.getElementById('raw-box');
+    const patientList = document.getElementById('patients');
+    const picker = document.getElementById('medicine-picker');
+    const medicineSelect = document.getElementById('medicine');
+    const guide = document.getElementById('guide');
+    const mode = document.getElementById('mode');
+    const noteInput = document.getElementById('note');
+    let scenario;
+    let medicines = [];
+    let activeReview;
+
+    const demoUrl = new URL(location.href);
+    if (demoUrl.searchParams.get('welcome') === '1') {
+      const tour = document.getElementById('welcome-tour');
+      tour.showModal();
+      demoUrl.searchParams.delete('welcome');
+      history.replaceState(history.state, '', demoUrl);
+      tour.addEventListener('close', () => button.focus());
+    }
+
     const outcomes = {
-      conflict: 'Пронајдена Major интеракција со активна терапија',
-      needs_confirmation: 'Потребна потврда за тековната терапија',
-      stopped: 'Прекината терапија — нема совпаѓање за истовремена употреба во оваа проверка',
-      no_major_alert: 'Нема пронајден Major запис за проверениот пар — не е потврда за безбедност',
-      ambiguous: 'Нејасен назив на лек', unsupported: 'Непрепознаен или неподдржан лек',
-      outside_coverage: 'Надвор од опфатот на базата', no_proposal: 'Не е препознаен предложен лек',
-      no_existing_medicines: 'Не се извлечени постојни лекови — проверката е нецелосна'
+      conflict: 'Можна сериозна интеракција',
+      needs_confirmation: 'Потребна е потврда на тековната терапија',
+      stopped: 'Лекот е прекинат според досието',
+      no_major_alert: 'За проверениот пар нема податок за сериозна интеракција. Безбедноста на комбинацијата останува непотврдена.',
+      ambiguous: 'Називот на лекот е нејасен',
+      unsupported: 'Лекот не е препознаен',
+      outside_coverage: 'Оваа комбинација е надвор од опфатот на проверката',
+      no_proposal: 'Во белешката не е препознаен предложен лек',
+      no_existing_medicines: 'Во белешките не се препознаени лекови од тековната терапија'
     };
-    const statuses = {taking: 'Активна терапија', stopped: 'Прекината терапија', unknown: 'Неутврден статус'};
+    const statuses = {taking: 'Пациентот го зема лекот', stopped: 'Лекот е прекинат', unknown: 'Не е потврдено дали пациентот го зема лекот'};
+    const diagnosisStatuses = {active: 'Активна', resolved: 'Повлечена', unknown: 'Неутврден статус'};
+    const ingredientLabels = {eplerenone: 'Еплеренон', clarithromycin: 'Кларитромицин'};
+    const patientName = id => 'Пациент ' + id;
+    function medicineName(name) {
+      return ingredientLabels[name] || name.charAt(0).toUpperCase() + name.slice(1);
+    }
     function add(parent, tag, value, className) {
       const el = document.createElement(tag); el.textContent = value;
       if (className) el.className = className;
@@ -61,71 +114,241 @@
       try {
         const parsed = new URL(url);
         if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
-        const a = add(parent, 'a', 'Отвори медицински извор');
+        const a = add(parent, 'a', 'Види референца ↗');
         a.href = parsed.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
       } catch (_) { /* invalid URL: do not render */ }
     }
     function render(data) {
+      const encounterDate = document.getElementById('encounter-date');
+      encounterDate.textContent = 'Датум на преглед: ' + data.current_entry.entry_date;
+      encounterDate.hidden = false;
       const incomplete = data.interaction_check !== 'complete';
-      add(results, 'h2', outcomes[data.outcome] || data.outcome, data.outcome === 'conflict' ? 'warning' : incomplete ? 'pending' : '');
-      add(results, 'p', 'Досие: ' + data.case_id);
-      add(results, 'p', 'Статус на проверката: ' + (incomplete ? 'Нецелосна' : 'Завршена во ограничениот опфат'));
       const proposal = data.extraction?.proposed_medicine;
-      add(results, 'p', 'Предложен лек: ' + (proposal?.name || 'Не е препознаен') + (data.proposal_resolution?.rxcui ? ' (RxCUI: ' + data.proposal_resolution.rxcui + ')' : ''));
-      if (proposal?.quote) add(results, 'blockquote', proposal.quote);
-      add(results, 'h3', 'Резултати по лек');
-      if (!data.findings?.length) add(results, 'p', 'Нема резултати по лек.');
-      for (const finding of data.findings || []) {
+      const proposedName = proposal ? medicineName(proposal.name) : null;
+      const entryDates = new Map([data.current_entry, ...data.prior_entries]
+        .map(entry => [entry.document_id, entry.entry_date]));
+      const banner = add(results, 'div', '', data.outcome === 'conflict'
+        ? 'outcome warning' : incomplete ? 'outcome pending' : 'outcome');
+      add(banner, 'h2', outcomes[data.outcome] || 'Резултат од проверката');
+      const singleFinding = data.findings.length === 1;
+      if (incomplete) add(results, 'p', 'Проверката е нецелосна.');
+      if (proposedName && !singleFinding) add(results, 'p', 'Предложен лек — ' + proposedName);
+      if (proposal && proposal.quote !== data.current_entry.text.trim()) {
+        add(results, 'blockquote', proposal.quote);
+      }
+      for (const finding of data.findings) {
         const box = add(results, 'article', '');
-        const names = [...new Set((finding.evidence || []).map(x => x.name))].join(', ');
-        add(box, 'h4', names || 'Лек');
-        add(box, 'p', outcomes[finding.outcome] || finding.outcome, finding.outcome === 'conflict' ? 'warning' : '');
-        if (finding.current_use) add(box, 'p', statuses[finding.current_use] || finding.current_use);
-        if (finding.medicine?.rxcui) add(box, 'p', 'RxCUI: ' + finding.medicine.rxcui);
-        if (finding.interaction?.severity) add(box, 'p', 'DDInter ниво: ' + finding.interaction.severity);
-        if (finding.interaction?.source_url) link(box, finding.interaction.source_url);
-        if (finding.interaction?.attribution) add(box, 'p', finding.interaction.attribution);
-        for (const evidence of finding.evidence || []) {
-          add(box, 'p', `${evidence.entry_date} • ${evidence.document_id} • ${statuses[evidence.status] || evidence.status}`);
+        const chartNames = [...new Set(finding.evidence.map(item => item.name))];
+        const name = finding.ingredient_name
+          ? medicineName(finding.ingredient_name)
+          : chartNames.map(medicineName).join(', ');
+        const pair = [proposedName, name].filter(Boolean).join(' + ');
+        if (singleFinding) add(banner, 'p', pair);
+        else add(box, 'h3', pair);
+
+        if (finding.outcome === 'needs_confirmation') {
+          add(box, 'p', 'Проверете дали пациентот сè уште зема ' + name + '.');
+        } else if (finding.outcome === 'stopped') {
+          add(box, 'p', 'Ризикот за овој пар се однесува на истовремена употреба.');
+        } else if (!singleFinding) {
+          add(box, 'p', outcomes[finding.outcome] || 'Потребна е дополнителна проверка.');
+        }
+        if (finding.evidence.length) add(box, 'h4', 'Доказ од досието');
+        if (finding.current_use && finding.evidence.length > 1) {
+          add(box, 'p', statuses[finding.current_use]);
+        }
+        for (const evidence of finding.evidence) {
+          add(box, 'p', evidence.entry_date + ' · ' + statuses[evidence.status]);
           add(box, 'blockquote', evidence.quote);
+          const entry = [data.current_entry, ...data.prior_entries].find(item => item.document_id === evidence.document_id);
+          if (entry) {
+            const detail = add(box, 'details', '');
+            add(detail, 'summary', 'Отвори белешка');
+            const passage = add(detail, 'p', '');
+            const offset = entry.text.indexOf(evidence.quote);
+            if (offset < 0) passage.textContent = entry.text;
+            else {
+              passage.append(entry.text.slice(0, offset));
+              add(passage, 'mark', evidence.quote);
+              passage.append(entry.text.slice(offset + evidence.quote.length));
+            }
+          }
+        }
+        if (finding.interaction?.source_url) link(box, finding.interaction.source_url);
+      }
+      if (data.prior_entries.length) {
+        const history = add(results, 'details', '');
+        add(history, 'summary', 'Претходни белешки од досието');
+        for (const entry of data.prior_entries) {
+          add(history, 'h3', entry.entry_date);
+          add(history, 'blockquote', entry.text);
         }
       }
-      const history = add(results, 'details', '');
-      add(history, 'summary', 'Претходни белешки од досието');
-      for (const entry of data.prior_entries || []) {
-        add(history, 'h4', `${entry.entry_date} • ${entry.document_id}`);
-        add(history, 'blockquote', entry.text);
+      if (data.extraction?.diagnoses.length) {
+        const diagnoses = add(results, 'details', '');
+        add(diagnoses, 'summary', 'Дијагнози од белешките');
+        for (const diagnosis of data.extraction.diagnoses) {
+          add(diagnoses, 'p', [diagnosis.name, diagnosisStatuses[diagnosis.status],
+            entryDates.get(diagnosis.document_id)].filter(Boolean).join(' · '));
+          add(diagnoses, 'blockquote', diagnosis.quote);
+        }
       }
-      const diagnoses = add(results, 'details', '');
-      add(diagnoses, 'summary', 'Извлечени дијагнози (само контекст)');
-      for (const d of data.extraction?.diagnoses || []) {
-        add(diagnoses, 'p', `${d.name} — ${d.status}`);
-        add(diagnoses, 'blockquote', d.quote);
-      }
-      add(results, 'p', 'Одлуката за терапијата ја носи лекарот. Major не значи автоматски контраиндикација.');
     }
+    function clearReview() {
+      activeReview?.abort();
+      activeReview = undefined;
+      button.disabled = false;
+      results.hidden = true;
+      results.replaceChildren();
+      status.textContent = '';
+      document.getElementById('encounter-date').hidden = true;
+    }
+
+    const diagnosisLabels = {
+      'hronicna srceva slabost': 'Хронична срцева слабост',
+      'AF': 'Атријална фибрилација',
+      'HBB 3b': 'ХББ 3б',
+      'akutno bubrezno ostetuvanje': 'Акутно бубрежно оштетување'
+    };
+    const therapyLabels = {taking: 'зема', stopped: 'прекинат', unknown: 'непотврдено'};
+    let patientSummaries;
+
+    function renderPatientSummary() {
+      const summary = patientSummaries?.[scenario.case_id];
+      const fallback = patientSummaries ? 'Нема потврдени податоци' : 'Се вчитува…';
+      const diagnoses = summary?.diagnoses.map(name => diagnosisLabels[name] || name);
+      const diagnosesField = document.getElementById('patient-diagnoses');
+      diagnosesField.textContent = diagnoses?.slice(0, 2).join(' · ') || fallback;
+      if (diagnoses?.length > 2) {
+        const more = add(diagnosesField, 'details', '');
+        add(more, 'summary', 'Уште ' + (diagnoses.length - 2));
+        add(more, 'p', diagnoses.slice(2).join(' · '));
+      }
+      const therapy = Object.entries(summary?.medicines || {}).map(([name, state]) =>
+        medicineName(name) + ' — ' + therapyLabels[state]
+      );
+      document.getElementById('patient-medicines').textContent = therapy.join(' · ') || fallback;
+    }
+
+    fetch('/demo-patients').then(response => {
+      if (!response.ok) throw new Error();
+      return response.json();
+    }).then(data => {
+      patientSummaries = data;
+    }).catch(() => {
+      patientSummaries = {};
+    }).finally(() => {
+      if (scenario) renderPatientSummary();
+    });
+
+    function applyScenario(item) {
+      scenario = item;
+      clearReview();
+      for (const row of patientList.children) {
+        row.setAttribute('aria-pressed', String(row.value === item.case_id));
+      }
+      document.getElementById('patient-name').textContent = patientName(item.case_id);
+      renderPatientSummary();
+      picker.hidden = true;
+      noteInput.value = item.encounter_text;
+      mode.textContent = 'Пробај со друг лек';
+      guide.textContent = 'Проверете го предложениот лек и отворете го доказот од досието.';
+      status.textContent = 'Прво проверете ја белешката од избраното досие.';
+    }
+
+    async function loadScenarios() {
+      try {
+        const response = await fetch('/demo-scenarios');
+        if (!response.ok) throw new Error();
+        const items = await response.json();
+        if (!items.length) throw new Error();
+        for (const item of items) {
+          const row = add(patientList, 'button', '', 'patient-row');
+          row.type = 'button';
+          row.value = item.case_id;
+          add(row, 'span', '', 'patient-avatar').setAttribute('aria-hidden', 'true');
+          add(row, 'strong', patientName(item.case_id));
+          row.addEventListener('click', () => applyScenario(item));
+        }
+        mode.disabled = false;
+        applyScenario(items[0]);
+      } catch {
+        button.disabled = true;
+        status.textContent = 'Досиејата не се вчитани. Освежете ја страницата.';
+      }
+    }
+
+    function updateMedicineNote() {
+      clearReview();
+      const selected = medicineSelect.value;
+      noteInput.value = selected
+        ? 'Пациентот е на контролен преглед. Предлагам ' + selected + '.'
+        : 'Пациентот е на контролен преглед. Предлагам [избран лек].';
+      button.disabled = !selected;
+    }
+
+    mode.addEventListener('click', async () => {
+      if (!picker.hidden) return applyScenario(scenario);
+      const current = scenario;
+      mode.disabled = true;
+      try {
+        if (!medicines.length) {
+          const response = await fetch('/demo-medicines');
+          if (!response.ok) throw new Error();
+          medicines = await response.json();
+          if (!medicines.length) throw new Error();
+        }
+        if (scenario !== current) return;
+        picker.hidden = false;
+        medicineSelect.replaceChildren(new Option('Изберете лек од листата', ''));
+        for (const name of medicines) {
+          medicineSelect.add(new Option(medicineName(name), name));
+        }
+        updateMedicineNote();
+        mode.textContent = 'Врати го подготвениот пример';
+        guide.textContent = 'Изберете лек од демо листата. Белешката автоматски ќе се дополни.';
+        medicineSelect.focus();
+      } catch {
+        if (scenario === current) status.textContent = 'Листата на лекови не се вчита. Обидете се повторно.';
+      } finally {
+        mode.disabled = false;
+      }
+    });
+    medicineSelect.addEventListener('change', updateMedicineNote);
+    loadScenarios();
+
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      const note = document.getElementById('note').value.trim();
-      if (!note) { status.textContent = 'Внесете белешка.'; return; }
-      button.disabled = true; results.hidden = true; rawBox.hidden = true;
-      results.replaceChildren(); raw.textContent = '';
-      status.textContent = 'Се проверува терапијата… Се чека одговор од моделот.';
+      const note = noteInput.value;
+      if (!scenario || (!picker.hidden && !medicines.includes(medicineSelect.value))) return;
+      clearReview();
+      const controller = new AbortController();
+      activeReview = controller;
+      button.disabled = true;
+      status.textContent = 'Се проверува терапијата…';
       try {
         const response = await fetch('/review', {
           method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({case_id: document.getElementById('case').value, encounter_text: note})
+          signal: controller.signal,
+          body: JSON.stringify({case_id: scenario.case_id, encounter_text: note})
         });
-        const body = await response.text();
-        let data;
-        try { data = JSON.parse(body); } catch { throw new Error('HTTP ' + response.status + ': невалиден JSON од серверот.'); }
-        raw.textContent = JSON.stringify(data, null, 2); rawBox.hidden = false;
-        if (!response.ok) throw new Error('HTTP ' + response.status + ': ' + (data.detail?.message || (typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail || data))));
-        if (!Array.isArray(data.findings) || !['complete','incomplete'].includes(data.interaction_check)) throw new Error('Неочекуван формат на API одговорот.');
-        render(data); results.hidden = false; status.textContent = 'Добиен API одговор.';
-      } catch (error) {
-        status.textContent = 'Проверката не е завршена: ' + error.message;
-      } finally { button.disabled = false; }
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (activeReview !== controller) return;
+        if (!Array.isArray(data.findings) || !['complete', 'incomplete'].includes(data.interaction_check)) throw new Error();
+        render(data);
+        results.hidden = false;
+        status.textContent = '';
+      } catch {
+        if (activeReview === controller) {
+          status.textContent = 'Проверката не успеа. Обидете се повторно.';
+        }
+      } finally {
+        if (activeReview === controller) {
+          activeReview = undefined;
+          button.disabled = false;
+        }
+      }
     });
   </script>
 </body>

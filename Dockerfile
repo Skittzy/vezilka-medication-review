@@ -8,7 +8,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 
 COPY backend/ backend/
 COPY data/interactions/ data/interactions/
-COPY demo-design/demo.sql demo-design/
+COPY demo-design/demo.sql demo-design/demo-presets.json demo-design/
 COPY static/ static/
 COPY templates/ templates/
 

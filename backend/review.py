@@ -1,6 +1,6 @@
 """Combine validated chart evidence with normalized ingredients and DDInter."""
 from .interactions import lookup
-from .ontology import resolve
+from .ontology import formulary, resolve
 
 
 def check_interactions(extraction, dates):
@@ -22,6 +22,7 @@ def check_interactions(extraction, dates):
         else:
             groups.setdefault(resolution["rxcui"], []).append(evidence)
 
+    ingredient_names = {rxcui: name for name, rxcui in formulary().items()}
     for rxcui, evidence in groups.items():
         latest_date = max(item["entry_date"] for item in evidence)
         statuses = {item["status"] for item in evidence if item["entry_date"] == latest_date}
@@ -35,6 +36,7 @@ def check_interactions(extraction, dates):
         else:
             outcome = "outside_coverage"
         findings.append({"outcome": outcome, "medicine": {"status": "resolved", "rxcui": rxcui},
+                         "ingredient_name": ingredient_names.get(rxcui),
                          "current_use": current_use, "evidence": evidence, "interaction": record})
 
     outcomes = {item["outcome"] for item in findings}

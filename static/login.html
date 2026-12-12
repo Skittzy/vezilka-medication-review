@@ -1,0 +1,17 @@
+<!doctype html><html lang="mk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/static/jury.css"><title>Најава · Везилка</title></head><body class="login-page"><header><a href="/" aria-label="Везилка — почетна"><img class="logo" src="/static/vezilka.svg" alt="VEZILKA"></a></header><main class="login card"><img class="login-logo" src="/static/vezilka.svg" alt="VEZILKA"><h1>Најава</h1><p>По најавата ве чека првото досие со подготвена белешка.</p><form method="post" action="/login"><label>Корисничко име<input name="username" required autocomplete="username" autofocus></label><div id="password-step" hidden><label>Лозинка<input id="password" type="password" name="password" autocomplete="current-password"></label><label class="reveal"><input type="checkbox" id="show"> Прикажи лозинка</label></div><p id="error" class="warning" role="alert" hidden>Проверете ги корисничкото име и лозинката.</p><button class="primary">Продолжи →</button></form><details open><summary>Демо податоци за најава</summary><dl><div><dt>Корисничко име</dt><dd>admin</dd></div><div><dt>Лозинка</dt><dd>Admin123</dd></div></dl></details><a href="/">← Почетна</a></main><script>document.querySelector('#error').hidden=!new URLSearchParams(location.search).has('error')
+const form=document.querySelector('form');
+const step=document.querySelector('#password-step');
+const password=document.querySelector('#password');
+form.addEventListener('submit',event=>{
+  if (step.hidden) {
+    event.preventDefault();
+    step.hidden=false;
+    password.required=true;
+    form.querySelector('button').textContent='Најави се →';
+    password.focus();
+  }
+});
+document.querySelector('#show').onchange=event=>{
+  password.type=event.target.checked?'text':'password';
+};
+</script></body></html>

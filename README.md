@@ -52,3 +52,11 @@ The three fictional histories now span multiple encounters. The fixtures include
 
 - **Moj Termin.** Public instructions describe a narrative field on referrals alongside a required coded diagnosis. The official specialist-report guide describes findings, assessment and advice for further treatment. The mentor described the relevant clinician entry as one freely typed paragraph. That is the demo's input model. The public guides do not establish the exact current layout for every specialist workflow. [Referral instructions, p. 4](https://www.zplrm.org.mk/wp-content/uploads/2013/10/Instrukcii-za-izbran-lekar.pdf#page=4) · [Specialist-report guidance, §2](https://portal.mdt.gov.mk/post-body-files/upatuvanje-na-pacientite-file-o06W.pdf#page=4)
 - **Other clinical-note datasets.** MIMIC-IV-Note illustrates storing narrative notes with record identifiers and linking them to an encounter. ACI-Bench provides synthetic visit notes as a reference for visit-level content. Both inform the design. The demo uses its own synthetic records and takes the single-field layout from mentor feedback. [MIMIC-IV-Note](https://mimic.mit.edu/docs/iv/modules/note/) · [ACI-Bench paper](https://www.nature.com/articles/s41597-023-02487-3)
+
+### Jury examples
+
+Open http://127.0.0.1:8000/ for the jury walkthrough. Select **Отвори го демото** and follow the two-step sign-in using the public credentials shown on the home page. The workspace starts with a prepared note. Click **Провери интеракции**, then switch cases under **Пациенти** to compare active, stopped and uncertain eplerenone use. Select **Пробај со друг лек** to choose an ingredient from the demo catalog. The demo inserts the choice into a prepared synthetic note.
+
+The prepared examples ship with validated Qwen extractions in `demo-design/demo-presets.json`. Both paths run the medicine resolution and DDInter lookup on each request. If the note, portfolio, model or extraction instructions change, the exact input fingerprint changes and the review uses live extraction. The prepared examples work without a VEZILKA API key.
+
+Interaction records are attributed to [DDInter 2.0](https://ddinter2.scbdd.com/) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The demo uses a selected subset.

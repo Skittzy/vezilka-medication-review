@@ -1,0 +1,122 @@
+{
+  "model": "qwen4-11",
+  "scenarios": [
+    {
+      "case_id": "SYN-001",
+      "title": "Активна терапија",
+      "encounter_text": "Предлагам кларитромицин.",
+      "fingerprint": "cb4aca189d0d61cf2fa586f674058817cbe29934946164742e910e3ba5616ba9",
+      "extraction": {
+        "proposed_medicine": {
+          "name": "кларитромицин",
+          "document_id": "demo-draft",
+          "quote": "Предлагам кларитромицин."
+        },
+        "medicines": [
+          {
+            "name": "еплереон",
+            "document_id": "SYN-001-2",
+            "quote": "Редовно зема еплереон 25 мг наутро.",
+            "status": "taking"
+          }
+        ],
+        "diagnoses": [
+          {
+            "name": "Хронична срцева слабост",
+            "document_id": "SYN-001-2",
+            "quote": "Хронична срцева слабост и ХББ 3а, контрола на К и креатинин.",
+            "status": "active"
+          },
+          {
+            "name": "ХББ 3а",
+            "document_id": "SYN-001-2",
+            "quote": "Хронична срцева слабост и ХББ 3а, контрола на К и креатинин.",
+            "status": "active"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SYN-002",
+      "title": "Прекината терапија",
+      "encounter_text": "Предлагам кларитромицин.",
+      "fingerprint": "cbb588c3676041741d41deabd5f4dbad07ca5db37590734be31870397ac9895b",
+      "extraction": {
+        "proposed_medicine": {
+          "name": "кларитромицин",
+          "document_id": "demo-draft",
+          "quote": "Предлагам кларитромицин."
+        },
+        "medicines": [
+          {
+            "name": "Eplerenon",
+            "document_id": "SYN-002-2",
+            "quote": "Eplerenonot e prekinat na priem, ne e vraten pri otpust.",
+            "status": "stopped"
+          }
+        ],
+        "diagnoses": [
+          {
+            "name": "hronicna srceva slabost",
+            "document_id": "SYN-002-1",
+            "quote": "Ima hronicna srceva slabost i AF, vika deka pie eplerenon 25 mg na sabajle.",
+            "status": "active"
+          },
+          {
+            "name": "AF",
+            "document_id": "SYN-002-1",
+            "quote": "Ima hronicna srceva slabost i AF, vika deka pie eplerenon 25 mg na sabajle.",
+            "status": "active"
+          },
+          {
+            "name": "HBB 3b",
+            "document_id": "SYN-002-2",
+            "quote": "K 6,1 pri priem, HBB 3b so akutno bubrezno ostetuvanje.",
+            "status": "active"
+          },
+          {
+            "name": "akutno bubrezno ostetuvanje",
+            "document_id": "SYN-002-2",
+            "quote": "K 6,1 pri priem, HBB 3b so akutno bubrezno ostetuvanje.",
+            "status": "active"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SYN-003",
+      "title": "Неутврден статус на терапијата",
+      "encounter_text": "Предлагам кларитромицин.",
+      "fingerprint": "62d7664b2b8af0df8879df82382dc6e0d5f0d363e9fb3fdb0fc9f2feb4965d72",
+      "extraction": {
+        "proposed_medicine": {
+          "name": "кларитромицин",
+          "document_id": "demo-draft",
+          "quote": "Предлагам кларитромицин."
+        },
+        "medicines": [
+          {
+            "name": "Eplerenone Sandoz",
+            "document_id": "SYN-003-2",
+            "quote": "Во стар извештај има Eplerenone Sandoz, тука не му е даван. Пациентот не знае што зема дома, ќерката не може да потврди дали уште зема eplerenone.",
+            "status": "unknown"
+          }
+        ],
+        "diagnoses": [
+          {
+            "name": "Срцева слабост",
+            "document_id": "SYN-003-2",
+            "quote": "Позната срцева слабост и ХББ 3а.",
+            "status": "active"
+          },
+          {
+            "name": "ХББ 3а",
+            "document_id": "SYN-003-2",
+            "quote": "Позната срцева слабост и ХББ 3а.",
+            "status": "active"
+          }
+        ]
+      }
+    }
+  ]
+}

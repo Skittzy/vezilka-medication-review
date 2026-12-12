@@ -43,6 +43,12 @@ class Extraction(BaseModel):
     medicines: list[Medicine]
     diagnoses: list[Diagnosis]
 
+    def evidence(self) -> list[Evidence]:
+        findings = [*self.medicines, *self.diagnoses]
+        if self.proposed_medicine is not None:
+            findings.append(self.proposed_medicine)
+        return findings
+
 
 class ExtractionError(RuntimeError):
     """The review has no valid extraction."""
@@ -84,13 +90,27 @@ Schema:
 """ + json.dumps(Extraction.model_json_schema())
 
 
+def model_name() -> str:
+    return os.environ.get("VEZILKA_MODEL", "qwen4-11")
+
+
+def validate_evidence(result: Extraction, current: Entry, prior: list[Entry]):
+    entries = {entry.document_id: entry for entry in [*prior, current]}
+    if result.proposed_medicine and result.proposed_medicine.document_id != current.document_id:
+        raise ExtractionError("The proposal must cite the current encounter.")
+    for finding in result.evidence():
+        entry = entries.get(finding.document_id)
+        if entry is None or finding.quote not in entry.text:
+            raise ExtractionError("An extraction quote does not match its cited entry.")
+
+
 def extract(current_entry, prior_entries) -> Extraction:
     """Return validated evidence or raise ExtractionError."""
     api_key = os.environ.get("VEZILKA_API_KEY")
     if not api_key:
         raise ExtractionError("VEZILKA_API_KEY is missing.")
     base_url = os.environ.get("VEZILKA_BASE_URL", "https://litellm.vezilka.ai/v1")
-    model = os.environ.get("VEZILKA_MODEL", "qwen4-11")
+    model = model_name()
 
     try:
         current = Entry.model_validate(current_entry)
@@ -134,15 +154,7 @@ def extract(current_entry, prior_entries) -> Extraction:
     except (AttributeError, IndexError, KeyError, TypeError, ValueError):
         raise ExtractionError("Qwen returned an invalid extraction.") from None
 
-    evidence = [*result.medicines, *result.diagnoses]
-    if result.proposed_medicine is not None:
-        if result.proposed_medicine.document_id != current.document_id:
-            raise ExtractionError("The proposal must cite the current encounter.")
-        evidence.append(result.proposed_medicine)
-    for finding in evidence:
-        entry = entries.get(finding.document_id)
-        if entry is None or finding.quote not in entry.text:
-            raise ExtractionError("An extraction quote does not match its cited entry.")
+    validate_evidence(result, current, prior)
 
     # shortcut: repeated names are matched by spelling here. Resolve aliases
     # by ingredient during interaction integration.
