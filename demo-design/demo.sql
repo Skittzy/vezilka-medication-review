@@ -52,19 +52,16 @@ INSERT INTO interaction_rule VALUES
      'https://lekovi.zdravstvo.gov.mk/drugsregister.detaileddrugsregistercomponent%3Adownloadguide/53907?t%3Aac=detailview%2F53907#page=3',
      '4.3', '2026-12-08');
 
-INSERT INTO demo_case VALUES
-    ('A', '2026-12-08', 'Контролен преглед. Во досието се наведени срцева слабост и хронична бубрежна болест.'),
-    ('B', '2026-12-08', 'Контролен преглед. Во досието се наведени срцева слабост и хронична бубрежна болест.'),
-    ('C', '2026-12-08', 'Контролен преглед. Во досието се наведени срцева слабост и хронична бубрежна болест.');
-INSERT INTO document
-    SELECT id || '-1', id, '2026-10-15', 'prescription', 'Електронски рецепт',
-           'Издаден е рецепт за ЕПЛЕРЕНОН САНДОЗ.', '2867467824'
-    FROM demo_case;
-INSERT INTO document VALUES
-    ('A-2', 'A', '2026-12-08', 'specialist_note', 'Контролен преглед',
-     'Разговарано со пациентот за тековната терапија. Потврдува дека сè уште зема еплеренон.', NULL),
-    ('B-2', 'B', '2026-12-08', 'specialist_note', 'Контролен преглед',
-     'Еплеренон е прекинат во ноември. Пациентот потврдува дека оттогаш не го зема.', NULL),
-    ('C-2', 'C', '2026-12-08', 'specialist_note', 'Контролен преглед',
-     'Пациентот не го носи списокот со терапија. Не е утврдено дали сè уште зема еплеренон.', NULL);
+INSERT INTO demo_case VALUES ('SYN-001', '2026-12-08', 'Контролен преглед');
+INSERT INTO document VALUES ('SYN-001-1', 'SYN-001', '2026-11-29', 'specialist_note', 'Белешка од преглед — Кардиологија', 'Се жали на гушење при напор, навечер не може да лежи рамно, отоци на нозе. Хронична срцева слабост, ЕФ 32%, ХББ 3а. На отпуст препишувам еплереон 25 мг наутро, контрола на К и креатинин.', NULL);
+INSERT INTO document VALUES ('SYN-001-2', 'SYN-001', '2026-12-02', 'specialist_note', 'Белешка од преглед — Кардиологија', 'Пациентот е на контрола по отпуст, вели полесно дише и помалку му отекуваат нозете. Редовно зема еплереон 25 мг наутро. Хронична срцева слабост и ХББ 3а, контрола на К и креатинин.', NULL);
+
+INSERT INTO demo_case VALUES ('SYN-002', '2026-12-08', 'Контролен преглед');
+INSERT INTO document VALUES ('SYN-002-1', 'SYN-002', '2026-11-20', 'specialist_note', 'Белешка од преглед — Кардиологија', 'Pacientkata se zali na zamor pri odenje. Ima hronicna srceva slabost i AF, vika deka pie eplerenon 25 mg na sabajle. Kontrola na K pri sledno doagjanje.', NULL);
+INSERT INTO document VALUES ('SYN-002-2', 'SYN-002', '2026-12-04', 'specialist_note', 'Белешка од преглед — Нефрологија', 'Dojde so slabost i gadenje, namalen vnes na tecnosti. K 6,1 pri priem, HBB 3b so akutno bubrezno ostetuvanje. Eplerenonot e prekinat na priem, ne e vraten pri otpust. Na otpust K 4,8, kontrola za edna nedela.', NULL);
+
+INSERT INTO demo_case VALUES ('SYN-003', '2026-12-08', 'Контролен преглед');
+INSERT INTO document VALUES ('SYN-003-1', 'SYN-003', '2026-10-15', 'specialist_note', 'Белешка од преглед — Кардиологија', 'На преглед поради замор и отоци околу глуждовите. Срцева слабост од порано. Препишувам Eplerenone Sandoz 25 мг наутро.', NULL);
+INSERT INTO document VALUES ('SYN-003-2', 'SYN-003', '2026-12-07', 'specialist_note', 'Белешка од преглед — Пулмологија', 'Се жали на кашлица со секрет и температура, на РТГ инфилтрат десно долу. Позната срцева слабост и ХББ 3а. Во стар извештај има Eplerenone Sandoz, тука не му е даван. Пациентот не знае што зема дома, ќерката не може да потврди дали уште зема eplerenone. Да ги донесат лековите на следна контрола.', NULL);
+
 COMMIT;

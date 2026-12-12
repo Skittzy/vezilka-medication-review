@@ -24,10 +24,10 @@ All three people start immediately in separate clones on `main`. Read only the c
 
 **Edit only** `backend/extraction.py`, `backend/main.py`, `backend/static/`, `tests/test_extraction.py`, `tests/test_review.py`. Matej coordinates shared files below.
 
-- [ ] Feed the proposal paragraph and dated synthetic notes into one server-side model call. Implement `extract(proposal_text, documents)` returning `proposed_medicine`, `medicines` and `diagnoses`.
-- [ ] For each mention return raw text, status, document ID and verbatim quote. Medicine statuses are taking, stopped or unknown. Diagnosis statuses are active, resolved or unknown. Preserve uncertain, historical and contradictory evidence. Check quotes against the correct patient's note.
+- [ ] Pass the complete current raw entry and dated prior raw entries to one server-side model call. Implement `extract(current_entry, prior_entries)` returning `proposed_medicine`, `medicines` and `diagnoses`. Follow the payload in README.md.
+- [ ] For each mention return raw text, status, document ID and verbatim quote. Medicine statuses are taking, stopped or unknown. Diagnosis statuses are active, resolved or unknown. Preserve uncertain, historical and contradictory evidence. Keep an older prescription separate from evidence of current use, and keep any new proposal separate from existing therapy. Check quotes against the correct patient's note.
 - [ ] Test active, stopped and unclear histories independently of Filip and Miron. Add one resolved diagnosis and one historical diagnosis with unclear current status. Keep expected answers in tests.
-- [ ] Wire `POST /review` with temporary test doubles in tests, then substitute the real functions. Resolve the proposed and historical medicine names, check the pairs, and combine the result with current-use evidence. Return diagnoses separately for display.
+- [ ] Wire `POST /review` with `case_id` and `encounter_text`, using temporary test doubles in tests, then substitute the real functions. Resolve the proposed and historical medicine names, check the pairs, and combine the result with current-use evidence. Return diagnoses separately for display.
 - [ ] Show the chart quote and DDInter source. Test clinician confirmation and model failure. Once the real backend passes, add the one-page UI and try the deployed app as a signed-out guest.
 
 ## Shared files and direct pushes to main

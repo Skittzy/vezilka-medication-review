@@ -11,28 +11,38 @@ python -m uvicorn backend.main:app --reload
 
 Open http://127.0.0.1:8000/docs and run GET /health. This starter checks that the server runs. The team tasks below implement prescription review.
 
-## Three people, three independent first tasks
+## What the AI receives
 
-| Owner | Files to own | First deliverable |
-|---|---|---|
-| A · Medicine names | backend/ontology.py and alias fixtures | Map the proposed medicine and chart mentions from Macedonian brand or generic names to RxNorm ingredient IDs. Keep the RxNav response used to verify each demo mapping. Return an unresolved result for an ambiguous name. |
-| B · Interactions | backend/interactions.py and DDInter import data | Find the exact DDInter pair first. Record both DDInter IDs, their reviewed RxCUI mappings, severity, record URL and dataset attribution. Query the pair in either order. If absent, tell A and C immediately and agree on another documented pair. |
-| C · Chart extraction and integration | backend/extraction.py and backend/main.py | Run one synthetic Macedonian note through the event model. Return medicine mentions, current-use status and exact source quotes. Connect the review endpoint using test doubles until A and B merge. |
+Each visit contributes one raw text field (поле). The clinician types whatever is relevant in the same box, including symptoms, what the patient said, diagnoses, treatment changes, and any duration or follow-up they choose to write. Earlier visits are stored as individual raw entries. The case carries an encounter date, and each stored entry has its own ID and date. Use the raw paragraph without splitting it into headings or supplying prefilled diagnoses and medicines.
 
-### Agree on these interfaces before coding
+The planned `POST /review` request carries `case_id` and `encounter_text`. The backend attaches the current draft's source ID and date, loads earlier entries for that case, and sends the model this shape:
 
-- A supplies `resolve(name) -> ingredient RxCUI or unresolved`. Keep all external IDs as strings.
-- B supplies `lookup(rxcui_a, rxcui_b) -> interaction record, no recorded pair, or outside coverage`. Return source URL and severity with a match.
-- C supplies `extract(proposal_text, documents) -> proposed medicine name and patient mentions`. Each mention contains the raw name, taking/stopped/unknown status, document ID and quote.
-- The HTTP entry point is `POST /review` with `case_id` and `proposal_text`. Support the existing `proposed_product_id` fixture for selector input as well. The [three response examples](demo-design/review-examples.json) describe the expected behavior. Add DDInter evidence to each covered interaction. Never load example answers at runtime.
+```json
+{
+  "current_entry": {
+    "document_id": "current-draft",
+    "entry_date": "2026-12-08",
+    "text": "На контрола, се заморува при одење. Разгледувам да препишам спиронолактон."
+  },
+  "prior_entries": [
+    {
+      "document_id": "SYN-001-2",
+      "entry_date": "2026-12-02",
+      "text": "Пациентот е на контрола по отпуст, вели полесно дише и помалку му отекуваат нозете. Редовно зема еплереон 25 мг наутро. Хронична срцева слабост и ХББ 3а, контрола на К и креатинин."
+    }
+  ]
+}
+```
 
-### Integration order
+The example shows one prior entry for brevity. Send all relevant prior entries for the selected case, with their original wording and dates. Extract the proposed medicine separately from existing therapy. A sentence such as „Препишувам еплеренон“ documents a prescription on that visit. For current use, look for an explicit report, a documented continuation or a discontinuation. Treat a plan to continue as a plan and surface uncertainty if actual use is unclear. Older prescribing text alone leaves current use unknown. For each finding, return the source ID and an exact quote. Diagnoses provide context. Python normalizes names through RxNav mappings and checks medicine pairs against verified DDInter records.
 
-1. **First 15 minutes:** agree on names and return fields. A tests with known aliases, B with a verified pair and C with the three dated notes. Keep the model key in the server environment.
-2. **First hour:** merge one small change per person. Run one real paragraph through RxNav-backed mappings, DDInter and model extraction together. A tests stopped and uncertain cases. B checks both source links. C checks guest hosting and model connectivity early.
-3. **Once that path works:** C adds the form and result view. A runs the held-out notes. B prepares source attribution and SOLUTION.md. Show “check failed” on model timeout and “outside coverage” on a missing mapping.
-4. **Before 22:00:** run the deployed demo signed out, open both evidence links, submit the live URL and SOLUTION.md, then verify receipt. Aim for the first submission by 20:45.
+## Team ownership
 
-### Git workflow
+Filip owns ontology resolution, Miron owns the interaction lookup, and Matej owns encounter extraction and integration. The named checklists, file boundaries and direct-to-main workflow live in [TEAM_TASKS.md](TEAM_TASKS.md). See [AGENTS.md](AGENTS.md) for the complete review contract.
 
-Use one shared remote, with short branches such as `feat/rxnav`, `feat/ddinter` and `feat/extraction`. Each teammate clones the shared repo, runs `git switch -c <branch>`, commits their first working example and opens a small pull request. One teammate checks the example before merging. Pull main before starting the next task. Keep fixtures synthetic and keys out of Git. This follows the short-branch approach in [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow) and the ready-to-start task guidance in [Hackathon Guide](https://hackathon.guide/#cultivating-good-projects).
+## Synthetic histories and sources
+
+The three fictional histories now span multiple encounters. The fixtures include a short prescription with no start date, a later report of regular use, a later documented stop, and a case where a prior prescription and a later note leave use uncertain. They preserve Cyrillic, Latin and mixed spellings. The team adapted material from InfoBay AI Ltd.'s discharge-summary dataset into shorter synthetic visit narratives. Its card lists CC BY 4.0. [SQLite fixture](demo-design/demo.sql) · [Review examples](demo-design/review-examples.json) · [InfoBay AI dataset](https://huggingface.co/datasets/InfoBayAI/Clinical-Discharge-Summaries-Dataset) · [License](https://creativecommons.org/licenses/by/4.0/)
+
+- **Moj Termin.** Public instructions describe a narrative field on referrals alongside a required coded diagnosis. The official specialist-report guide describes findings, assessment and advice for further treatment. The mentor described the relevant clinician entry as one freely typed paragraph. That is the demo's input model. The public guides do not establish the exact current layout for every specialist workflow. [Referral instructions, p. 4](https://www.zplrm.org.mk/wp-content/uploads/2013/10/Instrukcii-za-izbran-lekar.pdf#page=4) · [Specialist-report guidance, §2](https://portal.mdt.gov.mk/post-body-files/upatuvanje-na-pacientite-file-o06W.pdf#page=4)
+- **Other clinical-note datasets.** MIMIC-IV-Note illustrates storing narrative notes with record identifiers and linking them to an encounter. ACI-Bench provides synthetic visit notes as a reference for visit-level content. Both inform the design. The demo uses its own synthetic records and takes the single-field layout from mentor feedback. [MIMIC-IV-Note](https://mimic.mit.edu/docs/iv/modules/note/) · [ACI-Bench paper](https://www.nature.com/articles/s41597-023-02487-3)

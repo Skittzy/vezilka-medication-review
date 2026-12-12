@@ -3,14 +3,14 @@
   "examples": [
     {
       "request": {
-        "case_id": "A",
-        "proposed_product_id": "53907"
+        "case_id": "SYN-001",
+        "encounter_text": "На контрола, се заморува при одење. Разгледувам да препишам спиронолактон."
       },
       "example_extracted_mention": {
         "ingredient_id": "eplerenone",
         "status": "taking",
-        "document_id": "A-2",
-        "quote_mk": "Потврдува дека сè уште зема еплеренон."
+        "document_id": "SYN-001-2",
+        "quote_mk": "Редовно зема еплереон 25 мг наутро."
       },
       "response": {
         "outcome": "conflict",
@@ -18,10 +18,10 @@
         "finding_mk": "Истовремената употреба на спиронолактон и еплеренон е контраиндицирана.",
         "chart_evidence": [
           {
-            "document_id": "A-2",
-            "title_mk": "Контролен преглед",
-            "date": "2026-12-08",
-            "quote_mk": "Потврдува дека сè уште зема еплеренон."
+            "document_id": "SYN-001-2",
+            "title_mk": "Белешка од преглед — Кардиологија",
+            "date": "2026-12-02",
+            "quote_mk": "Редовно зема еплереон 25 мг наутро."
           }
         ],
         "reference": {
@@ -32,14 +32,14 @@
     },
     {
       "request": {
-        "case_id": "B",
-        "proposed_product_id": "53907"
+        "case_id": "SYN-002",
+        "encounter_text": "На контрола, се заморува при одење. Разгледувам да препишам спиронолактон."
       },
       "example_extracted_mention": {
         "ingredient_id": "eplerenone",
         "status": "stopped",
-        "document_id": "B-2",
-        "quote_mk": "Еплеренон е прекинат во ноември. Пациентот потврдува дека оттогаш не го зема."
+        "document_id": "SYN-002-2",
+        "quote_mk": "Eplerenonot e prekinat na priem, ne e vraten pri otpust."
       },
       "response": {
         "outcome": "no_match_for_this_rule",
@@ -47,10 +47,10 @@
         "finding_mk": "Ова правило за истовремена употреба не се активира.",
         "chart_evidence": [
           {
-            "document_id": "B-2",
-            "title_mk": "Контролен преглед",
-            "date": "2026-12-08",
-            "quote_mk": "Еплеренон е прекинат во ноември. Пациентот потврдува дека оттогаш не го зема."
+            "document_id": "SYN-002-2",
+            "title_mk": "Белешка од преглед — Нефрологија",
+            "date": "2026-12-04",
+            "quote_mk": "Eplerenonot e prekinat na priem, ne e vraten pri otpust."
           }
         ],
         "reference": {
@@ -61,14 +61,14 @@
     },
     {
       "request": {
-        "case_id": "C",
-        "proposed_product_id": "53907"
+        "case_id": "SYN-003",
+        "encounter_text": "На контрола, се заморува при одење. Разгледувам да препишам спиронолактон."
       },
       "example_extracted_mention": {
         "ingredient_id": "eplerenone",
         "status": "unknown",
-        "document_id": "C-2",
-        "quote_mk": "Не е утврдено дали сè уште зема еплеренон."
+        "document_id": "SYN-003-2",
+        "quote_mk": "Пациентот не знае што зема дома, ќерката не може да потврди дали уште зема eplerenone."
       },
       "response": {
         "outcome": "needs_confirmation",
@@ -76,10 +76,10 @@
         "finding_mk": "Потребна е потврда дали пациентот сè уште зема еплеренон.",
         "chart_evidence": [
           {
-            "document_id": "C-2",
-            "title_mk": "Контролен преглед",
-            "date": "2026-12-08",
-            "quote_mk": "Не е утврдено дали сè уште зема еплеренон."
+            "document_id": "SYN-003-2",
+            "title_mk": "Белешка од преглед — Пулмологија",
+            "date": "2026-12-07",
+            "quote_mk": "Пациентот не знае што зема дома, ќерката не може да потврди дали уште зема eplerenone."
           }
         ],
         "reference": {
@@ -88,5 +88,6 @@
         }
       }
     }
-  ]
+  ],
+  "fixture_note": "Expected outputs for regression checks only. References illustrate local label evidence. Add the verified DDInter record to the integrated alert."
 }
