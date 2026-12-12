@@ -3,6 +3,7 @@
 import json
 import os
 from datetime import date
+from threading import Lock
 from typing import Annotated, Literal
 
 import requests
@@ -10,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 
 NonEmpty = Annotated[str, Field(min_length=1, pattern=r"\S")]
+model_request_lock = Lock()
 
 
 class Entry(BaseModel):
@@ -105,18 +107,19 @@ def extract(current_entry, prior_entries) -> Extraction:
         "prior_entries": [entry.model_dump(mode="json") for entry in prior],
     }
     try:
-        response = requests.post(
-            f"{base_url.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}"},
-            json={
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": PROMPT},
-                    {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-                ],
-            },
-            timeout=180,
-        )
+        with model_request_lock:
+            response = requests.post(
+                f"{base_url.rstrip('/')}/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json={
+                    "model": model,
+                    "messages": [
+                        {"role": "system", "content": PROMPT},
+                        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+                    ],
+                },
+                timeout=180,
+            )
         response.raise_for_status()
         choice = response.json()["choices"][0]
         if choice["finish_reason"] != "stop":

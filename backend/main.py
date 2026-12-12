@@ -6,7 +6,7 @@ from typing import Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ConfigDict, Field
@@ -31,6 +31,11 @@ app = FastAPI(title="Vezilka medication review", lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
+
+
+@app.get("/", response_class=FileResponse, include_in_schema=False)
+def demo():
+    return FileResponse(ROOT / "static" / "demo.html", media_type="text/html")
 
 
 @app.get("/health")
