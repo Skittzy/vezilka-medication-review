@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Normalize Test - {{ medicine }}{% endblock %}
+
+{% block content %}
+    <h1>Normalization Result for "{{ medicine }}"</h1>
+    <pre>{{ result | tojson(indent=2) }}</pre>
+    <p><a href="/test?medicine=Aspirin">Test with Aspirin</a></p>
+{% endblock %}
