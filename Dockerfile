@@ -12,8 +12,11 @@ COPY demo-design/demo.sql demo-design/
 COPY static/ static/
 COPY templates/ templates/
 
-RUN python -m data.interactions.import_data
+RUN python -m data.interactions.import_data \
+    && chmod 0444 data/interactions/interactions.sqlite
 
 USER 10001:10001
+RUN python -c "from backend.interactions import lookup; assert lookup('21212', '298869')['status'] == 'match'"
+
 EXPOSE 8000
 CMD ["python", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
