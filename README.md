@@ -8,6 +8,8 @@ During a short specialist visit, a doctor may have years of notes to read before
 
 Choose **Отвори го демото**, sign in using the demo details on the home page, select a patient under **Пациенти**, and click **Провери интеракции**. All three prepared examples propose clarithromycin. Look at what changes when the history of eplerenone use changes.
 
+![The same clarithromycin proposal produces a warning for current eplerenone use, a stopped-therapy finding for discontinued use, and a confirmation request for uncertain use.](docs/diagrams/three-patient-examples.svg)
+
 | Patient | What the chart says about eplerenone | What the doctor sees |
 | --- | --- | --- |
 | SYN-001 | The patient reports taking it regularly. | A major interaction warning for clarithromycin and eplerenone. |
@@ -18,6 +20,8 @@ Open the chart evidence to read the original wording. Choose **Пробај со
 
 ## How a review works
 
+![Patient history and the current note flow through extraction, quote validation, ingredient resolution and interaction review before the doctor sees the evidence.](docs/diagrams/review-pipeline.svg)
+
 1. **Gather the notes.** The interface sends a patient ID and the doctor's current paragraph to `POST /review`. FastAPI attaches the encounter date and retrieves that patient's earlier notes through that date. Each visit has one free-text field, a date and a document ID. Symptoms, diagnoses, prescriptions and changes in therapy can appear together in either Cyrillic or Latin script.
 2. **Read the clinical language.** Vezilka's hosted `qwen4-11` extracts the proposed medicine separately from existing medicines and diagnoses. It marks medication use as taking, stopped or unknown, and diagnoses as active, resolved or unknown. An old prescription alone leaves current use uncertain. Each finding carries a document ID and an exact quote. The backend validates the response structure and checks each quote against its source text.
 3. **Identify the ingredients.** Reviewed aliases map local spellings and product names to ingredients in the demo catalog. For eligible unrecognized names the resolver queries RxNav. Only the medicine token is sent to the terminology service. Ambiguous or unsupported names leave the check incomplete.
@@ -26,7 +30,13 @@ Open the chart evidence to read the original wording. Choose **Пробај со
 
 Prepared examples reuse a validated extraction when the note, history, model and extraction instructions match. Other review requests use Vezilka's LiteLLM endpoint. Both paths run the ingredient resolution and interaction check on the request.
 
+### How the interaction result is chosen
+
+![Interaction decisions depend on ingredient coverage, a recorded major interaction and the latest documented medication status.](docs/diagrams/interaction-decisions.svg)
+
 ## Architecture
+
+![The web interface calls FastAPI, which loads the history, obtains a prepared or live extraction, resolves ingredients and queries local DDInter records.](docs/diagrams/backend-architecture.svg)
 
 | Component | Where to look | Responsibility |
 | --- | --- | --- |
