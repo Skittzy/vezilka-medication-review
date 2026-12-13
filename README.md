@@ -4,6 +4,10 @@ During a short specialist visit, a doctor may have years of notes to read before
 
 **Vezilka AJ HACK · Challenge 6, Medicine.** Built by Стоби Флипс (Stobi Flips): Филип Георгиев, Мирон Илиески and Матеј Крстески. [Open the live demo](https://team58--ajhak.reporun.finki.net.mk/)
 
+## Demo video
+
+[![Watch the 27-second Vezilka demo](docs/media/vezilka-promo.jpg)](docs/media/vezilka-promo.mp4)
+
 ## How a review works
 
 Qwen reads the clinical notes and quotes the evidence for each medication. Python checks the ingredients against DDInter and uses the documented medication status to decide which finding to show the doctor.
