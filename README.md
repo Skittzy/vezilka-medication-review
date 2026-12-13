@@ -6,7 +6,7 @@ During a short specialist visit, a doctor may have years of notes to read before
 
 ## Demo video
 
-[![Watch the 27-second Vezilka demo](docs/media/vezilka-promo.jpg)](docs/media/vezilka-promo.mp4)
+[![Watch the 27-second Vezilka demo](https://github.com/user-attachments/assets/1ba0f7cb-0cc9-4f99-8504-db750f32e583)
 
 ## How a review works
 
