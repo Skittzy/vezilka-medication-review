@@ -33,10 +33,14 @@ Open the chart evidence to read the original wording. Choose **Пробај со
 
 Prepared examples reuse a validated extraction when the note, history, model and extraction instructions match. Other review requests use Vezilka's LiteLLM endpoint. Both paths run the ingredient resolution and interaction check on the request.
 
-<details>
-<summary>View the backend architecture and source files</summary>
-
 ![The web interface calls FastAPI, which loads the history, obtains a prepared or live extraction, resolves ingredients and queries local DDInter records.](docs/diagrams/backend-architecture.svg)
+<<<<<<< Updated upstream
+=======
+
+<details>
+<summary>View component responsibilities and source files</summary>
+
+>>>>>>> Stashed changes
 | Component | Where to look | Responsibility |
 | --- | --- | --- |
 | Macedonian web interface | [static/](static/) | Home page, demo sign-in and review workspace, served by FastAPI as HTML, CSS and JavaScript. |
