@@ -37,7 +37,6 @@ Prepared examples reuse a validated extraction when the note, history, model and
 <summary>View the backend architecture and source files</summary>
 
 ![The web interface calls FastAPI, which loads the history, obtains a prepared or live extraction, resolves ingredients and queries local DDInter records.](docs/diagrams/backend-architecture.svg)
-
 | Component | Where to look | Responsibility |
 | --- | --- | --- |
 | Macedonian web interface | [static/](static/) | Home page, demo sign-in and review workspace, served by FastAPI as HTML, CSS and JavaScript. |
@@ -46,7 +45,6 @@ Prepared examples reuse a validated extraction when the note, history, model and
 | Ingredient resolution | [backend/ontology.py](backend/ontology.py), [backend/NormalizeDrug.py](backend/NormalizeDrug.py) | Map names and aliases to RxNorm ingredient identifiers. |
 | Interaction review | [backend/review.py](backend/review.py), [backend/interactions.py](backend/interactions.py) | Combine current-use evidence with source records from the local interaction database. |
 
-</details>
 
 <details>
 <summary>See how the interaction check handles uncertain use and missing data</summary>
