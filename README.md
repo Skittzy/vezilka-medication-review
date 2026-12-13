@@ -4,23 +4,14 @@ During a short specialist visit, a doctor may have years of notes to read before
 
 **Vezilka AJ HACK · Challenge 6, Medicine.** Built by Стоби Флипс (Stobi Flips): Филип Георгиев, Мирон Илиески and Матеј Крстески. [Open the live demo](https://team58--ajhak.reporun.finki.net.mk/)
 
-## Try the same prescription with three patients
-
-Choose **Отвори го демото**, sign in using the demo details on the home page, select a patient under **Пациенти**, and click **Провери интеракции**. All three prepared examples propose clarithromycin. Look at what changes when the history of eplerenone use changes.
-
-![The same clarithromycin proposal produces a warning for current eplerenone use, a stopped-therapy finding for discontinued use, and a confirmation request for uncertain use.](docs/diagrams/three-patient-examples.svg)
-
-| Patient | What the chart says about eplerenone | What the doctor sees |
-| --- | --- | --- |
-| SYN-001 | The patient reports taking it regularly. | A major interaction warning for clarithromycin and eplerenone. |
-| SYN-002 | A later note says it was stopped and was not restarted at discharge. | The stopped therapy is identified. There is no concurrent-use warning for this pair. |
-| SYN-003 | Current use is unclear. | A request to confirm whether the patient is still taking eplerenone. |
-
-Open the chart evidence to read the original wording. Choose **Пробај со друг лек** to try another medicine from the demo catalog.
-
 ## How a review works
 
+Qwen reads the clinical notes and quotes the evidence for each medication. Python checks the ingredients against DDInter and uses the documented medication status to decide which finding to show the doctor.
+
 ![Patient history and the current note flow through extraction, quote validation, ingredient resolution and interaction review before the doctor sees the evidence.](docs/diagrams/review-pipeline.svg)
+
+<details>
+<summary>Follow one review step by step</summary>
 
 1. **Gather the notes.** The interface sends a patient ID and the doctor's current paragraph to `POST /review`. FastAPI attaches the encounter date and retrieves that patient's earlier notes through that date. Each visit has one free-text field, a date and a document ID. Symptoms, diagnoses, prescriptions and changes in therapy can appear together in either Cyrillic or Latin script.
 2. **Read the clinical language.** Vezilka's hosted `qwen4-11` extracts the proposed medicine separately from existing medicines and diagnoses. It marks medication use as taking, stopped or unknown, and diagnoses as active, resolved or unknown. An old prescription alone leaves current use uncertain. Each finding carries a document ID and an exact quote. The backend validates the response structure and checks each quote against its source text.
@@ -28,13 +19,22 @@ Open the chart evidence to read the original wording. Choose **Пробај со
 4. **Check the pair.** Python uses the ingredient IDs to look up the proposed medicine and each charted medicine in a local SQLite extract of DDInter 2.0. It combines the recorded interaction with the latest evidence of use. This is why the same pair can produce three different findings in the examples above.
 5. **Show the evidence.** The doctor can inspect the finding, the dated chart passage and the interaction source. Diagnoses provide context. The clinician makes the prescribing decision.
 
-Prepared examples reuse a validated extraction when the note, history, model and extraction instructions match. Other review requests use Vezilka's LiteLLM endpoint. Both paths run the ingredient resolution and interaction check on the request.
+</details>
 
-### How the interaction result is chosen
+## Try the same prescription with three patients
 
-![Interaction decisions depend on ingredient coverage, a recorded major interaction and the latest documented medication status.](docs/diagrams/interaction-decisions.svg)
+Choose **Отвори го демото**, sign in using the demo details on the home page, select a patient under **Пациенти**, and click **Провери интеракции**. All three prepared examples propose clarithromycin. Look at what changes when the history of eplerenone use changes.
+
+![The same clarithromycin proposal produces a warning for current eplerenone use, a stopped-therapy finding for discontinued use, and a confirmation request for uncertain use.](docs/diagrams/three-patient-examples.svg)
+
+Open the chart evidence to read the original wording. Choose **Пробај со друг лек** to try another medicine from the demo catalog.
 
 ## Architecture
+
+Prepared examples reuse a validated extraction when the note, history, model and extraction instructions match. Other review requests use Vezilka's LiteLLM endpoint. Both paths run the ingredient resolution and interaction check on the request.
+
+<details>
+<summary>View the backend architecture and source files</summary>
 
 ![The web interface calls FastAPI, which loads the history, obtains a prepared or live extraction, resolves ingredients and queries local DDInter records.](docs/diagrams/backend-architecture.svg)
 
@@ -45,6 +45,15 @@ Prepared examples reuse a validated extraction when the note, history, model and
 | Evidence extraction | [backend/extraction.py](backend/extraction.py), [backend/demo_cases.py](backend/demo_cases.py) | Hosted model call, Pydantic validation, quote checks and prepared examples. |
 | Ingredient resolution | [backend/ontology.py](backend/ontology.py), [backend/NormalizeDrug.py](backend/NormalizeDrug.py) | Map names and aliases to RxNorm ingredient identifiers. |
 | Interaction review | [backend/review.py](backend/review.py), [backend/interactions.py](backend/interactions.py) | Combine current-use evidence with source records from the local interaction database. |
+
+</details>
+
+<details>
+<summary>See how the interaction check handles uncertain use and missing data</summary>
+
+![Interaction decisions depend on ingredient coverage, a recorded major interaction and the latest documented medication status.](docs/diagrams/interaction-decisions.svg)
+
+</details>
 
 ## Data and coverage
 
